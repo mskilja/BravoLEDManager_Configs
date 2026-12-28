@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "asobo_c172sp_g1000-00000003",
+  "revision": 1,
+  "aircraft": "asobo_c172sp_g1000",
+  "variants": [
+    "asobo/c172sp_avionics_passengers_floats"
+  ],
+  "titles": [
+    "C172SP G1000 Passengers Floats"
+  ],
+  "sims": [
+    "2024"
+  ],
+  "name": "Cessna 172 G1000 Floats",
+  "purpose": "Floats",
+  "author": "LittleMickey",
+  "change": "",
+  "fingerprint": "1-1418a26f3afa8b9b98570300c471f378fc8dff6464b98750462b22a470837887",
+  "ledsUsed": 27,
+  "needsDriver": true,
+  "testedMinutes": 0,
+  "toolVersion": "0.9.9.5",
+  "date": "2026-12-29",
+  "owner": ""
+}

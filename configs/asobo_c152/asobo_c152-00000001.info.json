@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "asobo_c152-00000001",
+  "revision": 1,
+  "aircraft": "asobo_c152",
+  "variants": [
+    "asobo/cessna_c152_aerial_ad"
+  ],
+  "titles": [
+    "Cessna C152 Aerial Advertising"
+  ],
+  "sims": [
+    "2024"
+  ],
+  "name": "Cessna 152",
+  "purpose": "",
+  "author": "LittleMickey",
+  "change": "",
+  "fingerprint": "1-29442af83b2eb66a8072fd36fe6e3641d92ebe856f8701b676f75b0e36588f5b",
+  "ledsUsed": 28,
+  "needsDriver": false,
+  "testedMinutes": 0,
+  "toolVersion": "0.9.9.5",
+  "date": "2026-12-29",
+  "owner": ""
+}

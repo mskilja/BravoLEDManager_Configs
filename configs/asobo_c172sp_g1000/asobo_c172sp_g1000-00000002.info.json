@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "asobo_c172sp_g1000-00000002",
+  "revision": 1,
+  "aircraft": "asobo_c172sp_g1000",
+  "variants": [
+    "asobo/c172sp_avionics_passengers",
+    "asobo/c172sp_avionics_cargo",
+    "asobo/c172sp_avionics_aerialad"
+  ],
+  "titles": [
+    "C172SP G1000 Passengers",
+    "C172SP G1000 Cargo",
+    "C172SP G1000 Aerial Advertising"
+  ],
+  "sims": [
+    "2024"
+  ],
+  "name": "Cessna 172 G1000",
+  "purpose": "",
+  "author": "LittleMickey",
+  "change": "",
+  "fingerprint": "1-0aa7cd5c63b3c9ee1aaa57329813096b4bdac5123bea7a0d622bc94710357249",
+  "ledsUsed": 28,
+  "needsDriver": true,
+  "testedMinutes": 0,
+  "toolVersion": "0.9.9.5",
+  "date": "2026-12-29",
+  "owner": ""
+}
