@@ -13,11 +13,8 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - run: python3 scripts/build_library.py _site
@@ -29,5 +26,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+  # Own job: directly after the upload, deploy-pages often does not see the artifact yet (actions/deploy-pages#451).
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
