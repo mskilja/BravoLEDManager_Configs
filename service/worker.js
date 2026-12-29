@@ -4,19 +4,22 @@
 //   GET  /v1/aircraft all reported aircraft (read by the library's workflow)
 //   POST /v1/aircraft {id, title, sim}      adds an aircraft at once
 //   POST /v1/configs  {info, config}        opens a pull request in the library
+//   POST /v1/downloads {id}  counts a download; once per day, config and internet address
+//   GET  /v1/downloads       all counts (read by the library's workflow)
 // Needs: D1 database bound as DB (tables: schema.sql), secrets GITHUB_TOKEN
 // (this one repository only: Contents + Pull requests, read and write) and SALT.
-// The internet address is only used for the daily limits: stored as a hash with
+// The internet address is only used for the daily limits and to count a download once: stored as a hash with
 // a secret salt and the date, deleted after two days.
 // ============================================================================
 
 const REPO = "mskilja/BravoLEDManager_Configs";
 const BRANCH = "main";
-const LIMITS = { config: 5, aircraft: 100, allConfigs: 40, allAircraft: 5000 };   // per day
+const LIMITS = { config: 5, aircraft: 100, allConfigs: 40, allAircraft: 5000, download: 50, allDownloads: 5000 };   // per day
 const MAX_CONFIG = 100 * 1024;
 const MAX_BODY = 250 * 1024;
 const MAX_SIMVARS = 200;
 const SIMS = ["2020", "2024"];
+const CONFIG_ID = /^[a-z0-9_-]{3,80}$/;
 
 export default {
   async fetch(request, env) {
@@ -25,6 +28,8 @@ export default {
       if (request.method === "GET" && path === "/") return await status(env);
       if (request.method === "GET" && path === "/v1/aircraft") return await listAircraft(env);
       if (request.method === "POST" && path === "/v1/aircraft") return await addAircraft(request, env);
+      if (request.method === "GET" && path === "/v1/downloads") return await listDownloads(env);
+      if (request.method === "POST" && path === "/v1/downloads") return await countDownload(request, env);
       if (request.method === "POST" && path === "/v1/configs") return await addConfig(request, env);
       return answer(404, "Not found.");
     } catch (e) {
@@ -51,7 +56,7 @@ async function status(env) {
   if (!env.SALT) missing.push("secret SALT");
   if (!env.DB) missing.push("D1 binding DB");
   else {
-    try { await env.DB.batch([env.DB.prepare("SELECT 1 FROM aircraft LIMIT 1"), env.DB.prepare("SELECT 1 FROM usage LIMIT 1")]); }
+    try { await env.DB.batch([env.DB.prepare("SELECT 1 FROM aircraft LIMIT 1"), env.DB.prepare("SELECT 1 FROM usage LIMIT 1"), env.DB.prepare("SELECT 1 FROM downloads LIMIT 1")]); }
     catch { missing.push("database tables (schema.sql)"); }
   }
   if (missing.length) return answer(503, "Not ready. Missing: " + missing.join(", "));
@@ -72,6 +77,24 @@ async function addAircraft(request, env) {
   const result = await env.DB.prepare("INSERT OR IGNORE INTO aircraft (id, sim, title, added) VALUES (?, ?, ?, ?)")
     .bind(id, sim, title, today()).run();
   return answer(200, result.meta.changes ? "Aircraft added." : "Aircraft is already in the list.");
+}
+
+// ---------------------------------------------------------------- Download counts
+
+async function listDownloads(env) {
+  const { results } = await env.DB.prepare("SELECT id, count FROM downloads").all();
+  return Response.json({ downloads: Object.fromEntries(results.map(r => [r.id, r.count])) });
+}
+
+/** The id is not checked against the library: counts of unknown ids are never published. */
+async function countDownload(request, env) {
+  const id = matches((await readJson(request, 500)).id, "id", CONFIG_ID);
+  await countUse(request, env, "download", LIMITS.download, LIMITS.allDownloads);
+  const mark = await env.DB.prepare("INSERT OR IGNORE INTO usage (day, who, kind, count) VALUES (?, ?, ?, 1)")
+    .bind(today(), await hashedAddress(request, env), "got:" + id).run();
+  if (!mark.meta.changes) return answer(200, "Already counted today.");
+  await env.DB.prepare("INSERT INTO downloads (id, count) VALUES (?, 1) ON CONFLICT (id) DO UPDATE SET count = count + 1").bind(id).run();
+  return answer(200, "Counted.");
 }
 
 // ---------------------------------------------------------------- Config files
@@ -111,7 +134,7 @@ async function addConfig(request, env) {
   let kind = "New config";
   if (wish.id) {
     // A new revision of a config that is in the library, by its owner or as an improvement.
-    info.id = matches(wish.id, "id", /^[a-z0-9_-]{3,80}$/);
+    info.id = matches(wish.id, "id", CONFIG_ID);
     if (!info.change) throw new Refused("change is required for an improvement.");
     const old = await github.readJson(`configs/${folder(aircraft)}/${info.id}.info.json`);
     if (!old || old.aircraft !== aircraft) throw new Refused("This config is not in the library any more.", 404);
@@ -213,14 +236,19 @@ async function sha256(value) {
   return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Daily limits: per internet address (as a hash) and for everybody together. */
-async function countUse(request, env, kind, perAddress, forAll) {
+/** Internet address as a hash that changes every day. */
+async function hashedAddress(request, env) {
   if (!env.SALT) throw new Error("secret SALT is missing");
-  const day = today();
   const address = request.headers.get("cf-connecting-ip") ?? "unknown";
   // IPv6: a home connection owns the whole /64 block.
   const block = address.includes(":") ? address.split(":").slice(0, 4).join(":") : address;
-  const who = (await sha256(`${env.SALT}|${day}|${block}`)).slice(0, 32);
+  return (await sha256(`${env.SALT}|${today()}|${block}`)).slice(0, 32);
+}
+
+/** Daily limits: per internet address (as a hash) and for everybody together. */
+async function countUse(request, env, kind, perAddress, forAll) {
+  const day = today();
+  const who = await hashedAddress(request, env);
   const add = env.DB.prepare("INSERT INTO usage (day, who, kind, count) VALUES (?, ?, ?, 1) ON CONFLICT (day, who, kind) DO UPDATE SET count = count + 1 RETURNING count");
   const mine = await add.bind(day, who, kind).first("count");
   if (mine > perAddress) throw new Refused("The limit for today is reached. Try again tomorrow.", 429);

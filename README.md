@@ -14,7 +14,7 @@ Published at https://mskilja.github.io/BravoLEDManager_Configs/
 
 ## Rules
 
-- At most 3 configs per aircraft variant and simulator.
+- Any number of configs per aircraft. The tool can show only the most downloaded ones.
 - Two configs whose LEDs work the same way are not accepted.
 - Trim and flap settings are not part of a shared config.
 

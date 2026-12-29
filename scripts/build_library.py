@@ -5,7 +5,8 @@
   build_library.py <folder>   check, then write index.json, aircraft.json and configs/ there
 
 aircraft.json = aircraft reported by the tools (upload service) + those of the configs,
-corrected with aircraft-edit.json. Service not reachable: the published list is kept.
+corrected with aircraft-edit.json. index.json also gets the download counts of the service.
+Service not reachable: the published lists are kept.
 """
 import hashlib
 import json
@@ -14,11 +15,9 @@ import re
 import shutil
 import sys
 import urllib.request
-from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_PER_VARIANT = 3
 MAX_BYTES = 100 * 1024
 KEYS = {"description", "version", "author", "simVars", "LEDs", "blink"}
 INFO_KEYS = {"format", "id", "revision", "aircraft", "variants", "titles", "sims", "name", "author",
@@ -78,10 +77,6 @@ def check_duplicates(entries):
         if key in seen:
             errors.append(f"{e['id']}: the LEDs work exactly like in {seen[key]}; add the variants there")
         seen[key] = e["id"]
-    counts = Counter((e["aircraft"], v, s) for e in entries for v in e["variants"] for s in e["sims"])
-    for (aircraft, variant, sim), n in counts.items():
-        if n > MAX_PER_VARIANT:
-            errors.append(f"{aircraft}/{variant} (MSFS {sim}): {n} configs, allowed are {MAX_PER_VARIANT}")
 
 
 def download(url, key):
@@ -96,8 +91,22 @@ def download(url, key):
         return None
 
 
+def service(path):
+    address = os.environ.get("SERVICE_URL", "").strip().rstrip("/")
+    return address + path if address else ""
+
+
+def add_downloads(entries):
+    counts = download(service("/v1/downloads"), "downloads")
+    if counts is None:
+        published = download(os.environ.get("PUBLISHED_INDEX", ""), "configs") or []
+        counts = {c["id"]: c.get("downloads", 0) for c in published}
+    for e in entries:
+        e["downloads"] = int(counts.get(e["id"], 0))
+
+
 def build_aircraft(entries):
-    reported = download(os.environ.get("SERVICE_URL", "").rstrip("/") + "/v1/aircraft" if os.environ.get("SERVICE_URL") else "", "aircraft")
+    reported = download(service("/v1/aircraft"), "aircraft")
     if reported is None:
         reported = download(os.environ.get("PUBLISHED_AIRCRAFT", ""), "aircraft") or []
     known = {(a["id"], a["sim"]): {"id": a["id"], "sim": a["sim"], "title": a["title"]} for a in reported}
@@ -128,6 +137,7 @@ def main():
         out = Path(sys.argv[1])
         out.mkdir(parents=True, exist_ok=True)
         shutil.copytree(ROOT / "configs", out / "configs", dirs_exist_ok=True)
+        add_downloads(entries)
         write_json(out / "index.json", {"format": 1, "configs": entries})
         write_json(out / "aircraft.json", {"format": 1, **build_aircraft(entries)})
         shutil.copy(ROOT / "index.html", out / "index.html")

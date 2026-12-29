@@ -7,7 +7,7 @@ Passwords and keys are entered only at GitHub and Cloudflare. Never put them int
 1. This repository > **Settings** > **Pages**.
 2. **Build and deployment** > **Source**: **GitHub Actions**.
 3. Commit and push all files to `main`.
-4. **Actions** tab: "Publish library" must turn green. If it ran before step 2, open it and click **Re-run all jobs**.
+4. **Actions** tab: "Publish library" must turn green. If it ran before step 2, click **Publish library** > **Run workflow** (do not re-run the old run).
 5. https://mskilja.github.io/BravoLEDManager_Configs/ shows the library page.
 
 ## 2. GitHub key for the upload service
@@ -28,7 +28,7 @@ Create a free account at https://dash.cloudflare.com/sign-up (no payment card, n
 
 ### 3.2 Database
 1. **D1 SQL database** > **Create Database**. Name: `bravoled`.
-2. Open its **Console**, paste the content of `service/schema.sql` and execute it. If only one line is accepted, run the two lines one after the other.
+2. Open its **Console**, paste the content of `service/schema.sql` and execute it. If only one line is accepted, run the lines one after the other. It is safe to run it again.
 
 ### 3.3 Connect the database
 Worker `bravoled-upload` > **Bindings** > **Add binding** > **D1 database** > **Add binding**. Variable name: `DB`, database: `bravoled` > **Add binding**.
@@ -44,7 +44,7 @@ Worker > **Settings** > **Variables and Secrets** > **Add**, type **Secret**:
 Then **Deploy**.
 
 ### 3.5 Code
-Worker > **Edit code**. Delete everything, paste the content of `service/worker.js` > **Deploy**.
+Worker > **Edit code**. Delete everything, paste the content of `service/worker.js` > **Deploy**. After a change of `worker.js` or `schema.sql` repeat 3.2 step 2, then this step.
 
 ### 3.6 Check
 Open the address of the Worker (`https://bravoled-upload.<your name>.workers.dev`). It must show `"ok":true` and "ready". Otherwise it names what is missing.
