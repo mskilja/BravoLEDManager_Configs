@@ -1,0 +1,315 @@
+/*
+==============================================================================
+ BRAVO LIGHT MAP  -  AIRBUS A320NEO (ASOBO) (MSFS 2020)
+==============================================================================
+
+ APPLIES TO (MSFS 2020 default aircraft)
+   Airbus A320 Neo Asobo (all liveries)
+
+ WHY A SEPARATE FILE (built from a Live variables dump, 2026-11-29)
+   - GENERAL ENG STARTER reads 1 for the whole flight on this aircraft,
+     so STARTER ENGAGED uses the ENG MODE selector (IGN/START) instead.
+   - SPOILERS ARMED reads 1 in cruise, so LED 22 shows SPEEDBRAKE
+     EXTENDED (spoiler handle position) instead.
+   - IAS LED also lights in MACH hold (cruise).
+   - Hydraulics: systems 1 and 2 are monitored.
+   - Mode LEDs (HDG, ALT, ...) follow the FCU/FD modes, so they can be
+     lit with the autopilot off (LED 7 shows AP1/AP2 engaged).
+   - AUX FUEL PUMP is mapped to SEATBELT because the Airbus does not
+     have that alam. LED 24.
+
+LED : BRAVO LABEL        : FUNCTION ON THE A320NEO
+----+--------------------+------------------------------------------------
+0   : HDG                : HDG mode
+1   : NAV                : NAV mode
+2   : APR                : APPR / glideslope
+3   : REV                : back course (not used on A320, stays dark)
+4   : ALT                : ALT hold
+5   : VS                 : V/S mode
+6   : IAS                : speed / Mach hold / level change
+7   : AUTO PILOT         : AP engaged
+8-13: GEAR               : green = down & locked, red = in transit
+14  : MASTER WARNING     : fire or low oil pressure, engine 1 or 2
+15  : ENGINE FIRE        : fire, engine 1 or 2
+16  : LOW OIL PRESSURE   : oil < 15 psi, engine 1 or 2 (POH)
+17  : LOW FUEL PRESSURE  : LOW FUEL - left or right < 200 gal (ADJUST)
+18  : ANTI ICE           : engine 1 / engine 2 / wing anti-ice ON
+19  : STARTER ENGAGED    : ENG MODE selector at IGN/START (value 2) - TEST
+20  : APU                : APU running (> 95 % RPM)
+21  : MASTER CAUTION     : low fuel L/R / low hydraulics / low volts
+22  : VACUUM             : SPEEDBRAKE EXTENDED (handle > 5 %)
+23  : LOW HYD PRESSURE   : hydraulic system 1 or 2 < 1500 psi
+24  : AUX FUEL PUMP      : A/THR armed or active (lit most of the flight)
+25  : PARKING BRAKE      : parking brake set
+26  : LOW VOLTS          : main bus < 24.5 V (dark when battery off)
+27  : DOOR               : forward / second door open
+----+--------------------+------------------------------------------------
+
+ GENERAL NOTES
+   - Thresholds marked (POH) are starting points.
+   - Cold and dark, warning/caution LEDs are lit; they go out after start.
+   - Triggers never mix "&" and "|" in one line (precedence not confirmed).
+==============================================================================
+*/
+
+{
+  "description": "BRAVO configuration - Airbus A320neo (Asobo)",
+  "version": "2.1",
+  "author": "LittleMickey (modified per aircraft)",
+  "simVars": [
+    {
+      "datum": "AUTOPILOT HEADING LOCK",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT NAV1 LOCK",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT APPROACH HOLD",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT GLIDESLOPE HOLD",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT BACKCOURSE HOLD",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT ALTITUDE LOCK",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT VERTICAL HOLD",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT FLIGHT LEVEL CHANGE",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT AIRSPEED HOLD",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT MACH HOLD",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT MASTER",
+      "units": "bool"
+    },
+    {
+      "datum": "AUTOPILOT THROTTLE ARM",
+      "units": "bool"
+    },
+    {
+      "datum": "GEAR LEFT POSITION",
+      "units": "percent over 100"
+    },
+    {
+      "datum": "GEAR CENTER POSITION",
+      "units": "percent over 100"
+    },
+    {
+      "datum": "GEAR RIGHT POSITION",
+      "units": "percent over 100"
+    },
+    {
+      "datum": "ENG ON FIRE:1",
+      "units": "bool"
+    },
+    {
+      "datum": "ENG ON FIRE:2",
+      "units": "bool"
+    },
+    {
+      "datum": "GENERAL ENG OIL PRESSURE:1",
+      "units": "psf"
+    },
+    {
+      "datum": "GENERAL ENG OIL PRESSURE:2",
+      "units": "psf"
+    },
+    {
+      "datum": "TURB ENG IGNITION SWITCH EX1:1",
+      "units": "number"
+    },
+    {
+      "datum": "TURB ENG IGNITION SWITCH EX1:2",
+      "units": "number"
+    },
+    {
+      "datum": "FUEL LEFT QUANTITY",
+      "units": "gallons"
+    },
+    {
+      "datum": "FUEL RIGHT QUANTITY",
+      "units": "gallons"
+    },
+    {
+      "datum": "GENERAL ENG ANTI ICE POSITION:1",
+      "units": "bool"
+    },
+    {
+      "datum": "GENERAL ENG ANTI ICE POSITION:2",
+      "units": "bool"
+    },
+    {
+      "datum": "STRUCTURAL DEICE SWITCH",
+      "units": "bool"
+    },
+    {
+      "datum": "APU PCT RPM",
+      "units": "percent over 100"
+    },
+    {
+      "datum": "HYDRAULIC PRESSURE:1",
+      "units": "psi"
+    },
+    {
+      "datum": "HYDRAULIC PRESSURE:2",
+      "units": "psi"
+    },
+    {
+      "datum": "SPOILERS HANDLE POSITION",
+      "units": "percent"
+    },
+    {
+      "datum": "ELECTRICAL MAIN BUS VOLTAGE",
+      "units": "volts"
+    },
+    {
+      "datum": "BRAKE PARKING POSITION",
+      "units": "bool"
+    },
+    {
+      "datum": "EXIT OPEN:0",
+      "units": "percent"
+    },
+    {
+      "datum": "EXIT OPEN:1",
+      "units": "percent"
+    },
+    {
+      "datum": "CABIN SEATBELTS ALERT SWITCH",
+      "units": "bool"
+    }
+  ],
+  "LEDs": [
+    {
+      "LED": 0,
+      "trigger": "[AUTOPILOT HEADING LOCK] = 1"
+    },
+    {
+      "LED": 1,
+      "trigger": "[AUTOPILOT NAV1 LOCK] = 1"
+    },
+    {
+      "LED": 2,
+      "trigger": "[AUTOPILOT APPROACH HOLD] = 1 | [AUTOPILOT GLIDESLOPE HOLD] = 1"
+    },
+    {
+      "LED": 3,
+      "trigger": "[AUTOPILOT BACKCOURSE HOLD] = 1"
+    },
+    {
+      "LED": 4,
+      "trigger": "[AUTOPILOT ALTITUDE LOCK] = 1"
+    },
+    {
+      "LED": 5,
+      "trigger": "[AUTOPILOT VERTICAL HOLD] = 1"
+    },
+    {
+      "LED": 6,
+      "trigger": "[AUTOPILOT FLIGHT LEVEL CHANGE] = 1 | [AUTOPILOT AIRSPEED HOLD] = 1 | [AUTOPILOT MACH HOLD] = 1"
+    },
+    {
+      "LED": 7,
+      "trigger": "[AUTOPILOT MASTER] = 1"
+    },
+    {
+      "LED": 8,
+      "trigger": "[GEAR LEFT POSITION] = 1"
+    },
+    {
+      "LED": 9,
+      "trigger": "[GEAR LEFT POSITION] > 0 & [GEAR LEFT POSITION] < 1"
+    },
+    {
+      "LED": 10,
+      "trigger": "[GEAR CENTER POSITION] = 1"
+    },
+    {
+      "LED": 11,
+      "trigger": "[GEAR CENTER POSITION] > 0 & [GEAR CENTER POSITION] < 1"
+    },
+    {
+      "LED": 12,
+      "trigger": "[GEAR RIGHT POSITION] = 1"
+    },
+    {
+      "LED": 13,
+      "trigger": "[GEAR RIGHT POSITION] > 0 & [GEAR RIGHT POSITION] < 1"
+    },
+    {
+      "LED": 14,
+      "trigger": "[ENG ON FIRE:1] = 1 | [ENG ON FIRE:2] = 1 | [GENERAL ENG OIL PRESSURE:1] < 2160 | [GENERAL ENG OIL PRESSURE:2] < 2160"
+    },
+    {
+      "LED": 15,
+      "trigger": "[ENG ON FIRE:1] = 1 | [ENG ON FIRE:2] = 1"
+    },
+    {
+      "LED": 16,
+      "trigger": "[GENERAL ENG OIL PRESSURE:1] < 2160 | [GENERAL ENG OIL PRESSURE:2] < 2160"
+    },
+    {
+      "LED": 17,
+      "trigger": "[FUEL LEFT QUANTITY] < 200 | [FUEL RIGHT QUANTITY] < 200"
+    },
+    {
+      "LED": 18,
+      "trigger": "[GENERAL ENG ANTI ICE POSITION:1] = 1 | [GENERAL ENG ANTI ICE POSITION:2] = 1 | [STRUCTURAL DEICE SWITCH] = 1"
+    },
+    {
+      "LED": 19,
+      "trigger": "[TURB ENG IGNITION SWITCH EX1:1] = 2 | [TURB ENG IGNITION SWITCH EX1:2] = 2"
+    },
+    {
+      "LED": 20,
+      "trigger": "[APU PCT RPM] > 0.95"
+    },
+    {
+      "LED": 21,
+      "trigger": "[FUEL LEFT QUANTITY] < 200 | [FUEL RIGHT QUANTITY] < 200 | [HYDRAULIC PRESSURE:1] < 1500 | [ELECTRICAL MAIN BUS VOLTAGE] < 24.5"
+    },
+    {
+      "LED": 22,
+      "trigger": "[SPOILERS HANDLE POSITION] > 5"
+    },
+    {
+      "LED": 23,
+      "trigger": "[HYDRAULIC PRESSURE:1] < 1500 | [HYDRAULIC PRESSURE:2] < 1500"
+    },
+    {
+      "LED": 24,
+      "trigger": "[CABIN SEATBELTS ALERT SWITCH] = 1"
+    },
+    {
+      "LED": 25,
+      "trigger": "[BRAKE PARKING POSITION] = 1"
+    },
+    {
+      "LED": 26,
+      "trigger": "[ELECTRICAL MAIN BUS VOLTAGE] < 24.5 & [ELECTRICAL MAIN BUS VOLTAGE] > 1"
+    },
+    {
+      "LED": 27,
+      "trigger": "[EXIT OPEN:0] > 0 | [EXIT OPEN:1] > 0"
+    }
+  ]
+}
