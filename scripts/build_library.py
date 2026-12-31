@@ -40,9 +40,10 @@ def check_config(path):
     leds = [led["LED"] for led in data["LEDs"]]
     if not leds or len(leds) != len(set(leds)) or not all(isinstance(n, int) and 0 <= n <= 27 for n in leds):
         raise ValueError("LED numbers are not valid")
-    labels = {v["label"] for v in data["simVars"] if v["datum"].strip()}
-    if len(labels) != len(data["simVars"]) or len(labels) > 200:
-        raise ValueError("SimVar labels are not valid")
+    # Files saved by the tool since 2026-12-31 have no labels: the name of the variable is used in the triggers.
+    names = {v.get("label") or (v["datum"].strip().upper(), v.get("units", "").strip().lower()) for v in data["simVars"] if v["datum"].strip()}
+    if len(names) != len(data["simVars"]) or len(names) > 200:
+        raise ValueError("SimVars are not valid")
     return raw
 
 
