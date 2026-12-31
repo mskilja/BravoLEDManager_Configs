@@ -35,6 +35,7 @@ export default {
     } catch (e) {
       if (e instanceof Refused) return answer(e.status, e.message);
       console.error(e);
+      if (e instanceof GitHubError) return answer(502, `The library did not accept the config: ${e.message}`);
       return answer(500, "The service has a problem. Try again later.");
     }
   }
@@ -42,6 +43,16 @@ export default {
 
 class Refused extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
+}
+
+/** Error of GitHub in plain words. The text is shown to the user: never put the key or GitHub's answer into it. */
+class GitHubError extends Error {
+  constructor(status, method, path) {
+    const reason = status === 401 ? "the GitHub key of the service is wrong or has expired"
+      : status === 403 && method !== "GET" ? "the GitHub key of the service may not write (needed: Contents and Pull requests = Read and write)"
+      : status === 404 ? "the GitHub key of the service has no access to the library" : "GitHub has a problem, try again later";
+    super(`${reason}. (GitHub ${status}, ${method} ${path.split("?")[0].split("/").slice(0, 2).join("/")})`);
+  }
 }
 
 function answer(status, message, more = {}) {
@@ -270,7 +281,10 @@ function githubClient(env) {
       }
     });
     if (allow404 && response.status === 404) return null;
-    if (!response.ok) throw new Error(`GitHub ${method} ${path}: ${response.status} ${(await response.text()).slice(0, 300)}`);
+    if (!response.ok) {
+      console.error(`GitHub ${method} ${path}: ${response.status} ${(await response.text()).slice(0, 300)}`);
+      throw new GitHubError(response.status, method, path);
+    }
     return response.json();
   }
   return {
