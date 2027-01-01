@@ -10,55 +10,60 @@
 LED : BRAVO LABEL        : FUNCTION
 ----+--------------------+------------------------------------------------
 0   : HDG                : autopilot heading lock
-1   : NAV                : autopilot nav1 lock
+1   : NAV                : autopilot NAV1 lock
 2   : APR                : autopilot approach hold
 3   : REV                : autopilot backcourse hold
 4   : ALT                : autopilot altitude lock
 5   : VS                 : autopilot vertical hold
 6   : IAS                : autopilot flight level change
-7   : AUTO PILOT         : autopilot master
+7   : AUTO PILOT         : autopilot master on
 
-8   : GEAR L (green)     : gear is on ground:1 and gear warning:1 != 1 and
-    :                    :   brake parking position off and brake left
-    :                    :   position <= 5 % and no event brakes (for 500 ms)
-9   : GEAR L (red)       : gear warning:1 = 1 or brake parking position or
-    :                    :   brake left position > 5 % or event brakes (for
-    :                    :   500 ms)
-10  : GEAR C (green)     : gear is on ground:0 and gear warning:0 != 1 and
-    :                    :   brake parking position off and brake left
-    :                    :   position <= 5 % and brake right position <= 5 %
-    :                    :   and no event brakes (for 500 ms)
-11  : GEAR C (red)       : gear warning:0 = 1 or brake parking position or
-    :                    :   brake left position > 5 % or brake right position
-    :                    :   > 5 % or event brakes (for 500 ms)
-12  : GEAR R (green)     : gear is on ground:2 and gear warning:2 != 1 and
-    :                    :   brake parking position off and brake right
-    :                    :   position <= 5 % and no event brakes (for 500 ms)
-13  : GEAR R (red)       : gear warning:2 = 1 or brake parking position or
-    :                    :   brake right position > 5 % or event brakes (for
-    :                    :   500 ms)
+8   : GEAR L (green)     : gear is on ground #1 and gear warning #1 is not 1
+    :                    :   and parking brake off
+    :                    :   and brake left position at most 5 %
+    :                    :   and no BRAKES event (last 0.5 s)
+9   : GEAR L (red)       : gear warning #1 is 1 or parking brake on
+    :                    :   or brake left position above 5 %
+    :                    :   or BRAKES event (last 0.5 s)
+10  : GEAR C (green)     : gear is on ground #0 and gear warning #0 is not 1
+    :                    :   and parking brake off
+    :                    :   and brake left position at most 5 %
+    :                    :   and brake right position at most 5 %
+    :                    :   and no BRAKES event (last 0.5 s)
+11  : GEAR C (red)       : gear warning #0 is 1 or parking brake on
+    :                    :   or brake left position above 5 %
+    :                    :   or brake right position above 5 %
+    :                    :   or BRAKES event (last 0.5 s)
+12  : GEAR R (green)     : gear is on ground #2 and gear warning #2 is not 1
+    :                    :   and parking brake off
+    :                    :   and brake right position at most 5 %
+    :                    :   and no BRAKES event (last 0.5 s)
+13  : GEAR R (red)       : gear warning #2 is 1 or parking brake on
+    :                    :   or brake right position above 5 %
+    :                    :   or BRAKES event (last 0.5 s)
 
-14  : MASTER WARNING     : eng on fire:1 or general eng oil pressure:1
-    :                    :   < 2880 psf or electrical battery voltage:1
-    :                    :   < 24 volts (blinks)
-15  : ENGINE FIRE        : eng on fire:1
-16  : LOW OIL PRESSURE   : general eng oil pressure:1 < 2880 psf
-17  : LOW FUEL PRESSURE  : fuel right quantity < 5 gallons or fuel left
-    :                    :   quantity < 5 gallons
-18  : ANTI ICE           : pitot heat
-19  : STARTER ENGAGED    : general eng starter:1
-20  : APU                : electrical master battery and general eng master
-    :                    :   alternator:1 off
+14  : MASTER WARNING     : engine on fire
+    :                    :   or engine oil pressure above 0 and below 2880 psf
+    :                    :   or battery voltage above 0 and below 24 volts
+    :                    :   (blinks)
+15  : ENGINE FIRE        : engine on fire
+16  : LOW OIL PRESSURE   : engine oil pressure above 0 and below 2880 psf
+17  : LOW FUEL PRESSURE  : fuel right quantity below 5 gallons
+    :                    :   or fuel left quantity below 5 gallons
+18  : ANTI ICE           : pitot heat on
+19  : STARTER ENGAGED    : engine starter on
+20  : APU                : master battery on and engine master alternator off
 
-21  : MASTER CAUTION     : fuel left quantity < 5 gallons or fuel right
-    :                    :   quantity < 5 gallons or stall warning (blinks)
-22  : VACUUM             : suction pressure < 3.5 inhg
+21  : MASTER CAUTION     : fuel left quantity below 5 gallons
+    :                    :   or fuel right quantity below 5 gallons
+    :                    :   or stall warning (blinks)
+22  : VACUUM             : suction pressure above 0 and below 3.5 inHg
 23  : LOW HYD PRESSURE   : stall warning
-24  : AUX FUEL PUMP      : general eng fuel pump on:1
-25  : PARKING BRAKE      : brake parking position
-26  : LOW VOLTS          : electrical battery voltage:1 < 24 volts
-27  : DOOR               : canopy open > 0 % or exit open:0 > 0 % or exit
-    :                    :   open:1 > 0 %
+24  : AUX FUEL PUMP      : engine fuel pump on
+25  : PARKING BRAKE      : parking brake on
+26  : LOW VOLTS          : battery voltage above 0 and below 24 volts
+27  : DOOR               : canopy open above 0 % or exit open #0 above 0 %
+    :                    :   or exit open #1 above 0 %
 ----+--------------------+------------------------------------------------
 */
 
@@ -68,182 +73,146 @@ LED : BRAVO LABEL        : FUNCTION
   "author": "LittleMickey (modified per aircraft)",
   "simVars": [
     {
-      "label": "HDG",
       "datum": "AUTOPILOT HEADING LOCK",
       "units": "bool"
     },
     {
-      "label": "NAV",
       "datum": "AUTOPILOT NAV1 LOCK",
       "units": "bool"
     },
     {
-      "label": "APR",
       "datum": "AUTOPILOT APPROACH HOLD",
       "units": "bool"
     },
     {
-      "label": "REV",
       "datum": "AUTOPILOT BACKCOURSE HOLD",
       "units": "bool"
     },
     {
-      "label": "ALT",
       "datum": "AUTOPILOT ALTITUDE LOCK",
       "units": "bool"
     },
     {
-      "label": "V_HOLD",
       "datum": "AUTOPILOT VERTICAL HOLD",
       "units": "bool"
     },
     {
-      "label": "FL_LEV",
       "datum": "AUTOPILOT FLIGHT LEVEL CHANGE",
       "units": "bool"
     },
     {
-      "label": "AP_MASTER",
       "datum": "AUTOPILOT MASTER",
       "units": "bool"
     },
     {
-      "label": "GEAR_LEFT_POSITION",
       "datum": "GEAR LEFT POSITION",
       "units": "percent over 100"
     },
     {
-      "label": "GEAR_CENTER_POSITION",
       "datum": "GEAR CENTER POSITION",
       "units": "percent over 100"
     },
     {
-      "label": "GEAR_RIGHT_POSITION",
       "datum": "GEAR RIGHT POSITION",
       "units": "percent over 100"
     },
     {
-      "label": "ENG_FIRE",
       "datum": "ENG ON FIRE:1",
       "units": "bool"
     },
     {
-      "label": "ENG_OIL_PS",
       "datum": "GENERAL ENG OIL PRESSURE:1",
       "units": "psf"
     },
     {
-      "label": "FUEL_L",
       "datum": "FUEL LEFT QUANTITY",
       "units": "gallons"
     },
     {
-      "label": "FUEL_R",
       "datum": "FUEL RIGHT QUANTITY",
       "units": "gallons"
     },
     {
-      "label": "FUEL_PUMP",
       "datum": "GENERAL ENG FUEL PUMP ON:1",
       "units": "bool"
     },
     {
-      "label": "PITOT_HEAT",
       "datum": "PITOT HEAT",
       "units": "bool"
     },
     {
-      "label": "ENG_START",
       "datum": "GENERAL ENG STARTER:1",
       "units": "bool"
     },
     {
-      "label": "BATT",
       "datum": "ELECTRICAL MASTER BATTERY",
       "units": "bool"
     },
     {
-      "label": "ALTERNATOR",
       "datum": "GENERAL ENG MASTER ALTERNATOR:1",
       "units": "bool"
     },
     {
-      "label": "SUCTION",
       "datum": "SUCTION PRESSURE",
       "units": "inhg"
     },
     {
-      "label": "STALL",
       "datum": "STALL WARNING",
       "units": "bool"
     },
     {
-      "label": "PARK_BREAK",
       "datum": "BRAKE PARKING POSITION",
       "units": "bool"
     },
     {
-      "label": "CANOPY",
       "datum": "CANOPY OPEN",
       "units": "percent"
     },
     {
-      "label": "DOOR_1",
       "datum": "EXIT OPEN:0",
       "units": "percent"
     },
     {
-      "label": "DOOR_2",
       "datum": "EXIT OPEN:1",
       "units": "percent"
     },
     {
-      "label": "VOLTS",
       "datum": "ELECTRICAL BATTERY VOLTAGE:1",
       "units": "volts"
     },
     {
-      "label": "GEAR_WARNING_0",
       "datum": "GEAR WARNING:0",
       "units": "number"
     },
     {
-      "label": "GEAR_WARNING_1",
       "datum": "GEAR WARNING:1",
       "units": "number"
     },
     {
-      "label": "GEAR_WARNING_2",
       "datum": "GEAR WARNING:2",
       "units": "number"
     },
     {
-      "label": "GEAR_IS_ON_GROUND_0",
       "datum": "GEAR IS ON GROUND:0",
       "units": "bool"
     },
     {
-      "label": "GEAR_IS_ON_GROUND_1",
       "datum": "GEAR IS ON GROUND:1",
       "units": "bool"
     },
     {
-      "label": "GEAR_IS_ON_GROUND_2",
       "datum": "GEAR IS ON GROUND:2",
       "units": "bool"
     },
     {
-      "label": "BRAKE_L",
       "datum": "BRAKE LEFT POSITION",
       "units": "percent"
     },
     {
-      "label": "BRAKE_R",
       "datum": "BRAKE RIGHT POSITION",
       "units": "percent"
     },
     {
-      "label": "K_BRAKES",
       "datum": "K:BRAKES",
       "units": "pulse 500"
     }
@@ -251,119 +220,120 @@ LED : BRAVO LABEL        : FUNCTION
   "LEDs": [
     {
       "LED": 0,
-      "trigger": "HDG = 1"
+      "trigger": "[AUTOPILOT HEADING LOCK] = 1"
     },
     {
       "LED": 1,
-      "trigger": "NAV = 1"
+      "trigger": "[AUTOPILOT NAV1 LOCK] = 1"
     },
     {
       "LED": 2,
-      "trigger": "APR = 1"
+      "trigger": "[AUTOPILOT APPROACH HOLD] = 1"
     },
     {
       "LED": 3,
-      "trigger": "REV = 1"
+      "trigger": "[AUTOPILOT BACKCOURSE HOLD] = 1"
     },
     {
       "LED": 4,
-      "trigger": "ALT = 1"
+      "trigger": "[AUTOPILOT ALTITUDE LOCK] = 1"
     },
     {
       "LED": 5,
-      "trigger": "V_HOLD = 1"
+      "trigger": "[AUTOPILOT VERTICAL HOLD] = 1"
     },
     {
       "LED": 6,
-      "trigger": "FL_LEV = 1"
+      "trigger": "[AUTOPILOT FLIGHT LEVEL CHANGE] = 1"
     },
     {
       "LED": 7,
-      "trigger": "AP_MASTER = 1"
+      "trigger": "[AUTOPILOT MASTER] = 1"
     },
     {
       "LED": 8,
-      "trigger": "GEAR_IS_ON_GROUND_1 = 1 & GEAR_WARNING_1 <> 1 & PARK_BREAK = 0 & BRAKE_L <= 5 & K_BRAKES = 0"
+      "trigger": "[GEAR IS ON GROUND:1] = 1 & [GEAR WARNING:1] <> 1 & [BRAKE PARKING POSITION] = 0 & [BRAKE LEFT POSITION] <= 5 & [K:BRAKES] = 0"
     },
     {
       "LED": 9,
-      "trigger": "GEAR_WARNING_1 = 1 | PARK_BREAK = 1 | BRAKE_L > 5 | K_BRAKES = 1"
+      "trigger": "[GEAR WARNING:1] = 1 | [BRAKE PARKING POSITION] = 1 | [BRAKE LEFT POSITION] > 5 | [K:BRAKES] = 1"
     },
     {
       "LED": 10,
-      "trigger": "GEAR_IS_ON_GROUND_0 = 1 & GEAR_WARNING_0 <> 1 & PARK_BREAK = 0 & BRAKE_L <= 5 & BRAKE_R <= 5 & K_BRAKES = 0"
+      "trigger": "[GEAR IS ON GROUND:0] = 1 & [GEAR WARNING:0] <> 1 & [BRAKE PARKING POSITION] = 0 & [BRAKE LEFT POSITION] <= 5 & [BRAKE RIGHT POSITION] <= 5 & [K:BRAKES] = 0"
     },
     {
       "LED": 11,
-      "trigger": "GEAR_WARNING_0 = 1 | PARK_BREAK = 1 | BRAKE_L > 5 | BRAKE_R > 5 | K_BRAKES = 1"
+      "trigger": "[GEAR WARNING:0] = 1 | [BRAKE PARKING POSITION] = 1 | [BRAKE LEFT POSITION] > 5 | [BRAKE RIGHT POSITION] > 5 | [K:BRAKES] = 1"
     },
     {
       "LED": 12,
-      "trigger": "GEAR_IS_ON_GROUND_2 = 1 & GEAR_WARNING_2 <> 1 & PARK_BREAK = 0 & BRAKE_R <= 5 & K_BRAKES = 0"
+      "trigger": "[GEAR IS ON GROUND:2] = 1 & [GEAR WARNING:2] <> 1 & [BRAKE PARKING POSITION] = 0 & [BRAKE RIGHT POSITION] <= 5 & [K:BRAKES] = 0"
     },
     {
       "LED": 13,
-      "trigger": "GEAR_WARNING_2 = 1 | PARK_BREAK = 1 | BRAKE_R > 5 | K_BRAKES = 1"
+      "trigger": "[GEAR WARNING:2] = 1 | [BRAKE PARKING POSITION] = 1 | [BRAKE RIGHT POSITION] > 5 | [K:BRAKES] = 1"
     },
     {
       "LED": 14,
-      "trigger": "ENG_FIRE = 1 | ENG_OIL_PS < 2880 | VOLTS < 24"
+      "trigger": "[ENG ON FIRE:1] = 1 | ([GENERAL ENG OIL PRESSURE:1] > 0 & [GENERAL ENG OIL PRESSURE:1] < 2880) | ([ELECTRICAL BATTERY VOLTAGE:1] > 0 & [ELECTRICAL BATTERY VOLTAGE:1] < 24)"
     },
     {
       "LED": 15,
-      "trigger": "ENG_FIRE = 1"
+      "trigger": "[ENG ON FIRE:1] = 1"
     },
     {
       "LED": 16,
-      "trigger": "ENG_OIL_PS < 2880"
+      "trigger": "([GENERAL ENG OIL PRESSURE:1] > 0 & [GENERAL ENG OIL PRESSURE:1] < 2880)"
     },
     {
       "LED": 17,
-      "trigger": "FUEL_R < 5 | FUEL_L < 5"
+      "trigger": "[FUEL RIGHT QUANTITY] < 5 | [FUEL LEFT QUANTITY] < 5"
     },
     {
       "LED": 18,
-      "trigger": "PITOT_HEAT = 1"
+      "trigger": "[PITOT HEAT] = 1"
     },
     {
       "LED": 19,
-      "trigger": "ENG_START = 1"
+      "trigger": "[GENERAL ENG STARTER:1] = 1"
     },
     {
       "LED": 20,
-      "trigger": "BATT = 1 & ALTERNATOR = 0"
+      "trigger": "[ELECTRICAL MASTER BATTERY] = 1 & [GENERAL ENG MASTER ALTERNATOR:1] = 0"
     },
     {
       "LED": 21,
-      "trigger": "FUEL_L < 5 | FUEL_R < 5 | STALL = 1"
+      "trigger": "[FUEL LEFT QUANTITY] < 5 | [FUEL RIGHT QUANTITY] < 5 | [STALL WARNING] = 1"
     },
     {
       "LED": 22,
-      "trigger": "SUCTION < 3.5"
+      "trigger": "[SUCTION PRESSURE] > 0 & [SUCTION PRESSURE] < 3.5"
     },
     {
       "LED": 23,
-      "trigger": "STALL = 1"
+      "trigger": "[STALL WARNING] = 1"
     },
     {
       "LED": 24,
-      "trigger": "FUEL_PUMP = 1"
+      "trigger": "[GENERAL ENG FUEL PUMP ON:1] = 1"
     },
     {
       "LED": 25,
-      "trigger": "PARK_BREAK = 1"
+      "trigger": "[BRAKE PARKING POSITION] = 1"
     },
     {
       "LED": 26,
-      "trigger": "VOLTS < 24"
+      "trigger": "[ELECTRICAL BATTERY VOLTAGE:1] > 0 & [ELECTRICAL BATTERY VOLTAGE:1] < 24"
     },
     {
       "LED": 27,
-      "trigger": "CANOPY > 0 | DOOR_1 > 0 | DOOR_2 > 0"
+      "trigger": "[CANOPY OPEN] > 0 | [EXIT OPEN:0] > 0 | [EXIT OPEN:1] > 0"
     }
   ],
   "blink": [
     {"LED": 14, "onMs": 750, "offMs": 750},
-    {"LED": 21, "onMs": 750, "offMs": 750}
+    {"LED": 21, "when": "[FUEL LEFT QUANTITY] <= 2 | [FUEL RIGHT QUANTITY] <= 2", "onMs": 375, "offMs": 375},
+    {"LED": 21, "when": "([FUEL LEFT QUANTITY] > 2 & [FUEL LEFT QUANTITY] < 5) | ([FUEL RIGHT QUANTITY] > 2 & [FUEL RIGHT QUANTITY] < 5)", "onMs": 750, "offMs": 750}
   ]
 }
