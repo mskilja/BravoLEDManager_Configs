@@ -333,7 +333,7 @@ LED : BRAVO LABEL        : FUNCTION
   ],
   "blink": [
     {"LED": 14, "onMs": 750, "offMs": 750},
-    {"LED": 21, "when": "([FUEL LEFT QUANTITY] > 2 & [FUEL LEFT QUANTITY] < 5) | ([FUEL RIGHT QUANTITY] > 2 & [FUEL RIGHT QUANTITY] < 5)", "onMs": 750, "offMs": 750},
-    {"LED": 21, "when": "[FUEL LEFT QUANTITY] <= 2 | [FUEL RIGHT QUANTITY] <= 2", "onMs": 375, "offMs": 375}
+    {"LED": 21, "when": "[FUEL LEFT QUANTITY] <= 2 | [FUEL RIGHT QUANTITY] <= 2", "onMs": 375, "offMs": 375},
+    {"LED": 21, "when": "([FUEL LEFT QUANTITY] > 2 & [FUEL LEFT QUANTITY] < 5) | ([FUEL RIGHT QUANTITY] > 2 & [FUEL RIGHT QUANTITY] < 5)", "onMs": 750, "offMs": 750}
   ]
 }
